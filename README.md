@@ -1,32 +1,38 @@
 # Bitlock Starter Template
 
-A reusable Python web verification template for starting validation workflows quickly without rebuilding common project structure.
-
-## Template use
-
-Use **Use this template** on GitHub, then configure the environment variables needed by the backend. This repository is intended as a starter, not a complete production service.
+A reusable Django authentication and verification template for building secure account workflows quickly.
 
 ## Stack
 
-- Python backend
-- Structured environment configuration
-- Reusable verification workflow layout
+- Django and Django REST Framework
+- PostgreSQL and Django ORM
+- Google Identity Services OAuth
+- JWT access and refresh tokens
+- Gmail SMTP for verification and password-reset OTPs
+
+## Authentication architecture
+
+For Google sign-in, the frontend sends a Google ID token to the backend. Django verifies the token using the configured Google client ID, reads the verified email and display name, creates or matches the user, and issues application JWTs.
+
+The application stores only the minimum account records needed by the starter: email, derived username, display name, verification status, account type, and normal Django authentication metadata. It does not request Google contacts, Drive files, photos, or other broad scopes, and it does not save the raw Google token.
+
+The separate email/password path hashes passwords through Django and uses short-lived OTPs for verification and password reset. Gmail credentials are supplied through environment variables and should use a Google app password.
 
 ## Infrastructure
 
-- Environment-based configuration
-- Production credentials and secrets must remain in the deployment platform
-- Suitable for containerized or managed Python hosting
+- PostgreSQL for application data
+- Google OAuth and Gmail SMTP as managed identity/email services
+- JWT-based API authentication
+- Environment-based provider credentials
+- Migration, backup, and restore workflow documented in `README_DATABASE.md`
 
-## Quick start
+## Template use
 
-```bash
-git clone https://github.com/Thousifibrahim/Bitlock-Starter-Template.git
-cd Bitlock-Starter-Template
-```
+Use **Use this template** on GitHub, copy `backend/.env.example`, set provider values in the local/deployment environment, migrate the database, and start the Django application.
 
-Create the required environment file from the available example, install dependencies, and run the backend entry point documented in the source.
+## Privacy and security
 
-## Security
-
-Do not commit API keys, database URLs, passwords, or generated access tokens.
+- Never commit Google client secrets, database credentials, SMTP app passwords, or JWT secrets.
+- Grant only identity scopes required for sign-in.
+- Rotate provider credentials if a hosting or repository owner changes.
+- Use HTTPS and a restricted allowed-origin configuration in production.
